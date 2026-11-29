@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Field Medical Reference — Offline MSF Guidelines</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="bg-surface text-ink antialiased">
+
+  <!-- Calm Clinician-First Top Bar -->
+  <header class="sticky top-0 z-20 bg-card border-b border-line">
+    <div class="max-w-5xl mx-auto px-4 sm-px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center font-bold text-sm shrink-0">
+          +
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm-text-base font-semibold tracking-tight truncate">Field Medical Reference</h1>
+          <p class="text-xs text-muted truncate hidden sm-block">MSF Public Clinical Guidelines · Offline Edition</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-subtle border border-line text-ok"
+          title="Running locally on this device with no internet connection required"
+        >
+          <span class="w-2 h-2 rounded-full bg-ok"></span>
+          <span>Offline Ready</span>
+        </span>
+
+        <button
+          id="openAboutBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-subtle border border-line text-ink hover-brand cursor-pointer"
+        >
+          <span>About</span>
+          <span class="text-muted">›</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Clinician-First Workspace -->
+  <main class="max-w-5xl mx-auto px-4 sm-px-6 py-6 space-y-5">
+
+    <!-- Search Input & Common Scenarios -->
+    <section class="bg-card border border-line rounded-xl p-4 sm-p-5 space-y-3">
+      <form id="searchForm" class="flex flex-col sm-flex-row gap-2">
+        <input
+          id="queryInput"
+          type="text"
+          class="flex-1 min-w-0 px-3.5 py-2.5 rounded-lg bg-subtle border border-line text-sm text-ink focus-brand"
+          placeholder="Search symptoms, protocols, drugs, or dosing..."
+          autocomplete="off"
+        />
+        <button
+          id="searchBtn"
+          type="submit"
+          class="px-5 py-2.5 rounded-lg bg-brand text-white text-sm font-medium cursor-pointer hover-opacity shrink-0"
+        >
+          Search Guidelines
+        </button>
+      </form>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs text-muted">Common field scenarios:</span>
+        <div id="scenarioChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Error / Status Banner -->
+    <div id="errorBanner" class="hidden bg-card border border-err rounded-xl p-4 text-sm text-err"></div>
+
+    <!-- Primary Clinical View -->
+    <div class="grid grid-cols-1 lg-grid-cols-12 gap-5 items-start">
+
+      <!-- Left Column (8 cols): Guidance & Protocol Details -->
+      <article class="lg-col-span-8 space-y-4 min-w-0">
+
+        <!-- Protocol Override / Caution Callout -->
+        <section id="cautionBox" class="hidden bg-card border-l-4 border-warn border-y border-r border-line rounded-r-xl p-4 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="cautionTitle" class="text-xs font-semibold uppercase tracking-wide text-warn"></span>
+            <span id="cautionTag" class="text-xs text-muted"></span>
+          </div>
+          <p id="cautionText" class="text-sm leading-relaxed text-ink"></p>
+        </section>
+
+        <!-- Primary Guidance Card -->
+        <section class="bg-card border border-line rounded-xl p-5 space-y-4">
+          <div class="space-y-1 pb-3 border-b border-soft">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="protocolHeading" class="text-base sm-text-lg font-semibold tracking-tight">Loading guidelines...</h2>
+              <span id="manualBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-pill text-pill-ink font-medium"></span>
+            </div>
+            <p id="protocolSubtitle" class="text-xs text-muted"></p>
+          </div>
+
+          <!-- Quick Reference Dosing / Regimen Facts -->
+          <div id="quickFactsGrid" class="hidden grid grid-cols-1 sm-grid-cols-3 gap-2.5"></div>
+
+          <!-- Optional Local Ollama Summary -->
+          <div id="ollamaSummaryBox" class="hidden bg-subtle border border-soft rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-brand">Local AI Summary</span>
+              <span id="ollamaSummaryModel" class="text-xs font-mono text-muted"></span>
+            </div>
+            <p id="ollamaSummaryText" class="text-sm leading-relaxed whitespace-pre-line text-ink"></p>
+          </div>
+
+          <!-- Primary Retrieved Guidance Passages -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">Guideline Guidance</h3>
+            <div id="primaryPassages" class="space-y-3"></div>
+          </div>
+        </section>
+      </article>
+
+      <!-- Right Column (4 cols): Source Excerpts & Device Library -->
+      <aside class="lg-col-span-4 space-y-4 min-w-0">
+
+        <section class="bg-card border border-line rounded-xl p-4 space-y-3">
+          <div class="pb-2 border-b border-soft">
+            <h2 class="text-sm font-semibold">MSF Source Excerpts</h2>
+            <p class="text-xs text-muted mt-0.5">Cross-referenced sections supporting this guidance</p>
+          </div>
+          <div id="sourceCards" class="space-y-2.5"></div>
+        </section>
+
+        <section class="bg-card border border-line rounded-xl p-4 space-y-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">Manuals Stored on Device</h3>
+          <ul id="manualsList" class="space-y-1.5 text-xs text-ink"></ul>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Straightforward Medical Disclaimer & Attribution Footer -->
+    <footer class="bg-subtle border border-soft rounded-xl px-4 py-3 text-xs text-muted flex flex-col sm-flex-row sm-items-center justify-between gap-2 leading-relaxed">
+      <span>
+        <strong>Important Medical Disclaimer:</strong> Technical demonstration of offline document search only. Not a medical device and must not be used for patient care. References publicly available Médecins Sans Frontières guidelines (medicalguidelines.msf.org/en). No partnership with or endorsement by MSF.
+      </span>
+      <button
+        id="footerAboutBtn"
+        type="button"
+        class="text-xs font-medium text-brand hover-underline cursor-pointer shrink-0 text-left sm-text-right"
+      >
+        How this offline app works →
+      </button>
+    </footer>
+  </main>
+
+  <!-- Slide-Over About / Under the Hood Drawer (Closed by Default) -->
+  <div id="aboutBackdrop" class="hidden fixed inset-0 z-30 bg-backdrop"></div>
+  <aside
+    id="aboutDrawer"
+    aria-label="About and Offline Engine Details"
+    class="hidden fixed top-0 right-0 z-40 h-full w-full max-w-md bg-card border-l border-line shadow-xl flex flex-col"
+  >
+    <div class="px-5 py-4 border-b border-line flex items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm font-semibold">About · Under the Hood</h2>
+        <p class="text-xs text-muted">Cortex v2.0.0 + Iris v2.0.0 Offline Engine</p>
+      </div>
+      <button
+        id="closeAboutBtn"
+        type="button"
+        class="px-2.5 py-1 rounded-lg text-xs font-medium bg-subtle border border-line hover-brand cursor-pointer"
+      >
+        Close ✕
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
+
+      <section class="space-y-2">
+        <h3 class="font-semibold uppercase tracking-wider text-muted">Offline Stack</h3>
+        <p class="text-ink leading-relaxed">
+          This application runs locally from a single Go binary and SQLite database. <strong>Cortex v2.0.0</strong> performs zero-LLM multi-hop Graph RAG search in memory, and <strong>Iris v2.0.0</strong> connects to local <strong>Ollama</strong> when installed for plain-language summaries.
+        </p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="bg-subtle border border-soft rounded-lg p-2.5">
+            <div class="text-muted">Storage</div>
+            <div id="aboutStorage" class="font-mono font-semibold mt-0.5">SQLite + vec0 + FTS5</div>
+          </div>
+          <div class="bg-subtle border border-soft rounded-lg p-2.5">
+            <div class="text-muted">Last Search</div>
+            <div id="aboutLatency" class="font-mono font-semibold mt-0.5 text-ok">—</div>
+          </div>
+          <div class="bg-subtle border border-soft rounded-lg p-2.5">
+            <div class="text-muted">Indexed Corpus</div>
+            <div id="aboutCorpus" class="font-mono font-semibold mt-0.5">—</div>
+          </div>
+          <div class="bg-subtle border border-soft rounded-lg p-2.5">
+            <div class="text-muted">Local Ollama</div>
+            <div id="aboutOllama" class="font-mono font-semibold mt-0.5">Checking...</div>
+          </div>
+        </div>
+        <div class="text-muted font-mono break-all pt-1" id="aboutDbPath"></div>
+      </section>
+
+      <!-- Engine Controls (Search Mode Only — No Connectivity Dropdown) -->
+      <section class="space-y-2.5 pt-3 border-t border-soft">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold uppercase tracking-wider text-muted">Engine Controls</h3>
+          <span id="aboutNamespace" class="font-mono text-muted">namespace: msf-field</span>
+        </div>
+
+        <label class="space-y-1 block">
+          <span class="text-muted block">Search Mode</span>
+          <select
+            id="modeSelect"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-subtle border border-line font-mono text-xs text-ink"
+          >
+            <option value="graph" selected>graph (2-hop bipartite PPR)</option>
+            <option value="hybrid">hybrid (vector + FTS5 RRF)</option>
+            <option value="vector">vector (single-hop similarity)</option>
+            <option value="text">text (SQLite FTS5 BM25)</option>
+          </select>
+        </label>
+
+        <label class="flex items-center gap-2 cursor-pointer pt-1">
+          <input id="summarizeCheck" type="checkbox" />
+          <span class="text-ink">Generate local summary via Iris + Ollama (if running)</span>
+        </label>
+
+        <p id="modeNote" class="text-muted leading-relaxed"></p>
+      </section>
+
+      <!-- Live Cortex graph_context -->
+      <section class="space-y-2 pt-3 border-t border-soft">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold uppercase tracking-wider text-muted">Cortex <code class="font-mono">graph_context</code></h3>
+          <span id="drawerGraphStats" class="font-mono text-muted"></span>
+        </div>
+        <div id="drawerEdges" class="space-y-1.5"></div>
+      </section>
+
+      <!-- CLI / API JSON Inspector -->
+      <section class="space-y-2 pt-3 border-t border-soft">
+        <div class="flex items-center gap-1">
+          <button data-devtab="cli" class="devtab-btn px-2.5 py-1 rounded-md font-mono cursor-pointer">CLI</button>
+          <button data-devtab="json" class="devtab-btn px-2.5 py-1 rounded-md font-mono cursor-pointer">API JSON</button>
+        </div>
+        <pre id="devOutput" class="font-mono bg-subtle border border-soft rounded-lg p-3 whitespace-pre-wrap break-words leading-relaxed text-code"></pre>
+      </section>
+
+      <section class="space-y-1.5 pt-3 border-t border-soft text-muted leading-relaxed">
+        <h3 class="font-semibold uppercase tracking-wider">Data &amp; Safety Notice</h3>
+        <p>
+          Strictly an educational and engineering demonstration powered by Cortex v2.0.0 and Iris v2.0.0. Not a medical device and not for patient care. Public guideline attribution: Médecins Sans Frontières (medicalguidelines.msf.org/en).
+        </p>
+      </section>
+    </div>
+  </aside>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Built binaries
+/field-med
+/field-med.exe
+/dist/
+*.tar.gz
+*.zip
+
+# Local SQLite database and corpus data
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node build artifacts (if regenerating Tailwind CSS)
+node_modules/
